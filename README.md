@@ -31,7 +31,7 @@ Swift + SwiftUI, iOS 16 or newer.
 - Songs deleted from their chat are skipped
 
 **Lyrics and artwork**
-- **Settings → Privacy** controls online artwork and lyrics separately. Both start off.
+- **Settings → Privacy** controls online artwork and lyrics separately. Both start on.
 - Online lyrics come from LRCLIB when you open the lyrics screen. Tap a synced line to jump to it.
 - Online artwork sends song titles and artists to iTunes and then Deezer. Failed lookups are retried later.
 

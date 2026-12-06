@@ -4,8 +4,8 @@ struct SettingsView: View {
     @EnvironmentObject private var telegram: TelegramService
     @EnvironmentObject private var library: LibraryStore
     @AppStorage("streamWhileDownloading") private var streaming = true
-    @AppStorage(MetadataPrivacy.artworkKey) private var onlineArtwork = false
-    @AppStorage(MetadataPrivacy.lyricsKey) private var onlineLyrics = false
+    @AppStorage(MetadataPrivacy.artworkKey) private var onlineArtwork = true
+    @AppStorage(MetadataPrivacy.lyricsKey) private var onlineLyrics = true
     @State private var confirmLogOut = false
     @State private var confirmClearDownloads = false
     @State private var downloadsSize: Int64 = 0
