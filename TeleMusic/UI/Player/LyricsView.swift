@@ -22,6 +22,8 @@ struct LyricsView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 20)
                 }
+            case .disabled?:
+                message("Enable Online Lyrics in Settings to look up this song.", retry: false)
             case .none?:
                 message("No lyrics found for this song.", retry: true)
             case nil:

@@ -4,6 +4,8 @@ struct SettingsView: View {
     @EnvironmentObject private var telegram: TelegramService
     @EnvironmentObject private var library: LibraryStore
     @AppStorage("streamWhileDownloading") private var streaming = true
+    @AppStorage(MetadataPrivacy.artworkKey) private var onlineArtwork = false
+    @AppStorage(MetadataPrivacy.lyricsKey) private var onlineLyrics = false
     @State private var confirmLogOut = false
     @State private var confirmClearDownloads = false
     @State private var downloadsSize: Int64 = 0
@@ -66,7 +68,9 @@ struct SettingsView: View {
             }
 
             Section {
-                Button("Find Missing Artwork") { library.enrichArtwork(retryMissing: true) }
+                if onlineArtwork {
+                    Button("Find Missing Artwork") { library.enrichArtwork(retryMissing: true) }
+                }
                 HStack {
                     Text("Downloaded Songs")
                     Spacer()
@@ -76,8 +80,15 @@ struct SettingsView: View {
                     .disabled(downloadsSize == 0)
             } header: {
                 Text("Library")
+            }
+
+            Section {
+                Toggle("Online Artwork", isOn: $onlineArtwork)
+                Toggle("Online Lyrics", isOn: $onlineLyrics)
+            } header: {
+                Text("Privacy")
             } footer: {
-                Text("Artwork comes from iTunes and Deezer, lyrics from LRCLIB.")
+                Text("Artwork searches send song titles and artists to iTunes and Deezer. Lyrics searches send song information to LRCLIB when you open lyrics.")
             }
 
             if telegram.isReady {
@@ -101,6 +112,9 @@ struct SettingsView: View {
         .dockSpace()
         .onAppear { downloadsSize = library.downloadsSize() }
         .onChange(of: library.downloading) { _ in downloadsSize = library.downloadsSize() }
+        .onChange(of: onlineArtwork) { enabled in
+            if enabled { library.enrichArtwork() }
+        }
         .confirmationDialog("Log out of Telegram?", isPresented: $confirmLogOut, titleVisibility: .visible) {
             Button("Log Out", role: .destructive) { telegram.logOut() }
         } message: {

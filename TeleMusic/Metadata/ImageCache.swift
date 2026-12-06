@@ -18,10 +18,12 @@ final class ImageCache: @unchecked Sendable {
 
     func load(_ url: String) async -> UIImage? {
         if let image = cached(url) { return image }
+        guard MetadataPrivacy.artworkAllowed else { return nil }
         let task: Task<UIImage?, Never> = lock.withLock {
             if let existing = running[url] { return existing }
             let created = Task.detached(priority: .userInitiated) { () -> UIImage? in
-                guard let address = URL(string: url),
+                guard MetadataPrivacy.artworkAllowed,
+                      let address = URL(string: url), address.scheme == "https",
                       let result = try? await URLSession.shared.data(from: address),
                       let image = UIImage(data: result.0) else { return nil }
                 return image.preparingForDisplay() ?? image

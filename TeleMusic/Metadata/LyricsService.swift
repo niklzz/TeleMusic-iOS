@@ -9,6 +9,7 @@ struct LyricLine: Identifiable, Equatable {
 enum Lyrics: Equatable {
     case synced([LyricLine])
     case plain(String)
+    case disabled
     case none
 }
 
@@ -17,11 +18,11 @@ enum LyricsService {
     @MainActor
     static func lyrics(for song: Song, refresh: Bool = false) async -> Lyrics {
         let library = LibraryStore.shared
-        if refresh {
-            library.forgetLyrics(song.id)
-        } else if let cached = library.cachedLyrics(song.id) {
+        if let cached = library.cachedLyrics(song.id), !refresh || !MetadataPrivacy.lyricsAllowed {
             return make(synced: cached.synced, plain: cached.plain)
         }
+        guard MetadataPrivacy.lyricsAllowed else { return .disabled }
+        if refresh { library.forgetLyrics(song.id) }
         guard let found = await fetch(title: ArtworkService.clean(song.title), artist: song.artist,
                                       album: song.album, duration: song.duration) else {
             return .none
@@ -88,6 +89,7 @@ enum LyricsService {
     }
 
     private static func request(_ url: URL) async -> Response {
+        guard MetadataPrivacy.lyricsAllowed else { return .failed }
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         request.setValue("TeleMusic-iOS/0.1", forHTTPHeaderField: "User-Agent")

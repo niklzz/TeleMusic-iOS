@@ -24,6 +24,9 @@ struct LoginView: View {
             case .email: emailStep
             case .emailCode(let pattern): emailCodeStep(pattern)
             case .unsupported(let message): unsupportedStep(message)
+            case .storageBlocked:
+                Button("Retry") { telegram.startIfPossible() }
+                Button("Use Different API Keys") { telegram.changeKeys() }
             case .ready: readyStep
             }
 

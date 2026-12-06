@@ -31,8 +31,13 @@ Swift + SwiftUI, iOS 16 or newer.
 - Songs deleted from their chat are skipped
 
 **Lyrics and artwork**
-- Synced lyrics from LRCLIB, tap a line to jump to it; plain lyrics when there are no timings
-- Artwork and album names from iTunes, then Deezer; failed lookups are retried later
+- **Settings → Privacy** controls online artwork and lyrics separately. Both start off.
+- Online lyrics come from LRCLIB when you open the lyrics screen. Tap a synced line to jump to it.
+- Online artwork sends song titles and artists to iTunes and then Deezer. Failed lookups are retried later.
+
+**Session storage**
+- The Telegram database key stays in this device's Keychain. TeleMusic checks backup exclusion before opening the session folder and requires working Keychain access.
+- An existing signed-in session is rekeyed on first launch after the update. If a previously unfinished sign-in used the old storage, sign in again when prompted.
 
 ## Not in the alpha yet
 
@@ -58,22 +63,25 @@ Known limits:
 
 ## Build the IPA (no Mac needed)
 
-The Xcode project is generated from `project.yml` with XcodeGen, and GitHub Actions builds it on a Mac runner.
+The Xcode project is generated from `project.yml` with XcodeGen, and GitHub Actions builds it on a Mac runner. TDLib and OpenSSL are built from pinned source archives. CI checks the framework hashes and verifies the linked versions in the app before packaging the IPA.
 
 1. Push this repo to GitHub.
 2. On GitHub open **Actions → Build unsigned IPA (alpha) → Run workflow**.
    (Pushing a tag like `v0.1.0-alpha` also starts it.)
-3. Wait for it to finish (the first run takes longer: TDLib is a ~300 MB download), open the run, and download **TeleMusic-alpha-ipa** from Artifacts. Unzip it to get `TeleMusic-alpha.ipa`.
+3. Wait for it to finish (the first run compiles TDLib and OpenSSL), open the run, and download **TeleMusic-alpha-ipa** from Artifacts. The archive contains `TeleMusic-alpha.ipa` and its SHA-256 checksum.
 
 If the build fails, the **build-log** artifact has the full Xcode log.
 
 On a Mac you can build it yourself:
 
-```
-brew install xcodegen
+```sh
+brew install cmake ninja gperf xcodegen
+scripts/build-tdlib.sh
 xcodegen generate
 open TeleMusic.xcodeproj
 ```
+
+`scripts/build-tdlib.sh --device-only` skips the simulator slice. To verify a built executable, pass it to `scripts/build-tdlib.sh --verify`.
 
 ## Install on the iPhone
 

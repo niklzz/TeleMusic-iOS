@@ -52,4 +52,38 @@ enum Keychain {
         }
         return UserDefaults.standard.string(forKey: "kc." + key)
     }
+
+    static func readDeviceOnly(_ key: String) throws -> Data? {
+        var query = base(key)
+        query[kSecReturnData as String] = true
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess else { throw AccessError(status: status) }
+        guard let data = result as? Data else { throw AccessError(status: errSecDecode) }
+        return data
+    }
+
+    static func writeDeviceOnly(_ data: Data, for key: String, replacing: Bool) throws {
+        let query = base(key)
+        let attributes: [String: Any] = [
+            kSecValueData as String: data,
+            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        ]
+        let status: OSStatus
+        if replacing {
+            status = SecItemUpdate(query as CFDictionary, attributes as CFDictionary)
+        } else {
+            status = SecItemAdd(query.merging(attributes) { _, value in value } as CFDictionary, nil)
+        }
+        guard status == errSecSuccess else { throw AccessError(status: status) }
+    }
+
+    private struct AccessError: LocalizedError {
+        let status: OSStatus
+        var errorDescription: String? {
+            SecCopyErrorMessageString(status, nil) as String? ?? "Keychain error (\(status))."
+        }
+    }
 }

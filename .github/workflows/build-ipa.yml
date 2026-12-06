@@ -15,14 +15,31 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Generate project
-        run: xcodegen generate
+      - name: Identify the iOS SDK
+        id: sdk
+        run: echo "build=$(xcrun --sdk iphoneos --show-sdk-build-version)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Swift packages
+      - name: Cache the built TDLib framework
+        id: tdlib
         uses: actions/cache@v4
         with:
-          path: SourcePackages
-          key: spm-${{ hashFiles('project.yml') }}
+          path: |
+            build/TDLibFramework.xcframework
+            build/TDLibFramework.xcframework.sha256
+          key: tdlib-${{ runner.os }}-${{ runner.arch }}-${{ steps.sdk.outputs.build }}-${{ hashFiles('scripts/build-tdlib.sh') }}
+
+      - name: Build TDLib with pinned OpenSSL sources
+        if: steps.tdlib.outputs.cache-hit != 'true'
+        run: |
+          brew install cmake ninja gperf
+          PATH="$(brew --prefix gperf)/bin:$PATH" scripts/build-tdlib.sh --device-only
+
+      - name: Verify the framework checksum
+        working-directory: build
+        run: shasum -a 256 -c TDLibFramework.xcframework.sha256
+
+      - name: Generate project
+        run: xcodegen generate
 
       - name: Build
         run: |
@@ -34,24 +51,27 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
-            -clonedSourcePackagesDirPath SourcePackages \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            build | tee build.log | grep -E "error:|warning: .*TeleMusic/|BUILD" || true
-          test -d build/Build/Products/Release-iphoneos/TeleMusic.app
+            build | tee build.log
+          scripts/build-tdlib.sh --verify build/Build/Products/Release-iphoneos/TeleMusic.app/TeleMusic
 
       - name: Package IPA
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/TeleMusic.app Payload/
           zip -qry TeleMusic-alpha.ipa Payload
+          shasum -a 256 TeleMusic-alpha.ipa > TeleMusic-alpha.ipa.sha256
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: TeleMusic-alpha-ipa
-          path: TeleMusic-alpha.ipa
+          path: |
+            TeleMusic-alpha.ipa
+            TeleMusic-alpha.ipa.sha256
+            build/TDLibFramework.xcframework.sha256
           retention-days: 14
 
       - name: Upload build log

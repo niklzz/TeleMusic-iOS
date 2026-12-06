@@ -414,7 +414,7 @@ final class LibraryStore: ObservableObject {
 
     /// Finds artwork for songs that have none, one at a time, in the background.
     func enrichArtwork(retryMissing: Bool = false) {
-        guard !enriching else { return }
+        guard MetadataPrivacy.artworkAllowed, !enriching else { return }
         if retryMissing {
             db.run("UPDATE songs SET artwork_checked = 0 WHERE artwork_url IS NULL")
             for index in songs.indices where songs[index].artworkURL == nil { songs[index].artworkChecked = false }
@@ -425,6 +425,7 @@ final class LibraryStore: ObservableObject {
         Task {
             var failures = 0
             for id in pending {
+                guard MetadataPrivacy.artworkAllowed else { break }
                 guard let current = song(id), current.artworkURL == nil, !current.artworkChecked else { continue }
                 switch await ArtworkService.find(title: current.title, artist: current.artist) {
                 case .found(let match):

@@ -25,6 +25,7 @@ enum ArtworkService {
     private static var iTunesPausedUntil = Date.distantPast
 
     static func find(title: String, artist: String) async -> Lookup {
+        guard MetadataPrivacy.artworkAllowed else { return .failed }
         let cleanTitle = clean(title)
         guard !cleanTitle.isEmpty else { return .notFound }
         var incomplete = false
@@ -103,6 +104,7 @@ enum ArtworkService {
     }
 
     private static func fetch(_ url: URL) async -> Response {
+        guard MetadataPrivacy.artworkAllowed else { return .failed }
         var request = URLRequest(url: url)
         request.timeoutInterval = 15
         guard let result = try? await URLSession.shared.data(for: request),
