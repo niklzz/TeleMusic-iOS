@@ -29,6 +29,10 @@ final class TelegramService: ObservableObject {
     private var apiHash = ""
     private var running = false
     private var restartAfterClose = false
+    private var cacheTrimmed = false
+
+    /// Most space Telegram's cache of played (not downloaded) songs may take.
+    static let cacheLimit: Int64 = 1024 * 1024 * 1024
 
     private init() {
         apiId = Int(Keychain.get("tg.apiId") ?? "") ?? 0
@@ -108,6 +112,11 @@ final class TelegramService: ObservableObject {
             step = .ready
             lastError = nil
             Task { await loadAccount() }
+            // Once per launch: played songs stay cached by Telegram, so keep that cache bounded.
+            if !cacheTrimmed {
+                cacheTrimmed = true
+                Task { await TGApi.trimCache(limit: Self.cacheLimit) }
+            }
         case "authorizationStateClosed":
             running = false
             accountName = ""

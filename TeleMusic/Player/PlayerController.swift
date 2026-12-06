@@ -35,7 +35,6 @@ final class PlayerController: ObservableObject {
     private var unshuffled: [Song] = []
     private var currentFileId: Int?
     private var currentFileSongId: String?
-    private var sessionActive = false
 
     var current: Song? { queue.indices.contains(index) ? queue[index] : nil }
     var hasNext: Bool { index + 1 < queue.count || repeatMode == .all }
@@ -72,7 +71,10 @@ final class PlayerController: ObservableObject {
             let options = AVAudioSession.InterruptionOptions(rawValue: info?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0)
             Task { @MainActor in
                 guard let self else { return }
-                if type == .ended, options.contains(.shouldResume) { self.player.play() }
+                if type == .ended, options.contains(.shouldResume) {
+                    self.activateSession()
+                    self.player.play()
+                }
             }
         }
         setupRemoteCommands()
@@ -252,6 +254,11 @@ final class PlayerController: ObservableObject {
                 guard token == loadToken else { return }
                 isLoading = false
                 errorText = TelegramService.friendly(error)
+                // A song deleted from its chat can't come back: go on to the next one.
+                if (error as? TDError)?.code == 404, autoPlay, index + 1 < queue.count {
+                    index += 1
+                    loadCurrent(autoPlay: true)
+                }
             }
         }
     }
@@ -317,12 +324,14 @@ final class PlayerController: ObservableObject {
         }
     }
 
+    /// Called before every start: a phone call or another app can take the audio session away,
+    /// and playing again needs it back.
     private func activateSession() {
-        guard !sessionActive else { return }
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
+        if session.category != .playback {
+            try? session.setCategory(.playback, mode: .default, policy: .longFormAudio, options: [])
+        }
         try? session.setActive(true)
-        sessionActive = true
     }
 
     // MARK: Updates

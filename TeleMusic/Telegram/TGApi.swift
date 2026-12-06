@@ -169,6 +169,28 @@ enum TGApi {
         return (try? await send(request))?.int64("size") ?? 0
     }
 
+    /// Removes Telegram's own copy of a file.
+    static func deleteLocalFile(fileId: Int) async {
+        _ = try? await send(["@type": "deleteFile", "file_id": fileId])
+    }
+
+    /// Keeps Telegram's cache of played songs under `limit` bytes, oldest first. Files used in the
+    /// last hour are kept, so the song playing now is never removed.
+    static func trimCache(limit: Int64) async {
+        _ = try? await send([
+            "@type": "optimizeStorage",
+            "size": limit,
+            "ttl": 60 * 24 * 60 * 60,
+            "count": 100_000,
+            "immunity_delay": 3600,
+            "file_types": [["@type": "fileTypeAudio"], ["@type": "fileTypeDocument"]],
+            "chat_ids": [Int64](),
+            "exclude_chat_ids": [Int64](),
+            "return_deleted_file_statistics": false,
+            "chat_limit": 0
+        ])
+    }
+
     static func cancelDownload(fileId: Int) async {
         _ = try? await send(["@type": "cancelDownloadFile", "file_id": fileId, "only_if_pending": false])
     }

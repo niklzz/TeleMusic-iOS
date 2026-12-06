@@ -52,3 +52,7 @@ With a free Apple ID the app has to be re-signed every 7 days (AltStore does thi
 - `TeleMusic/Player` – AVPlayer queue, Now Playing and remote controls, streaming from Telegram
 - `TeleMusic/Metadata` – artwork and lyrics lookups, image cache and artwork colours
 - `TeleMusic/UI` – SwiftUI screens
+
+## License
+
+GPL-3.0, the same as the Android app. See [LICENSE](LICENSE).

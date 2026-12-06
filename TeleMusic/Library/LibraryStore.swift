@@ -345,13 +345,19 @@ final class LibraryStore: ObservableObject {
             defer { downloading.remove(id) }
             do {
                 let file = try await TGApi.audioFile(chatId: song.chatId, messageId: song.messageId)
-                let path = try await TGApi.downloadWhole(fileId: file.int("id"))
+                let fileId = file.int("id")
+                let path = try await TGApi.downloadWhole(fileId: fileId)
                 let name = "\(song.id).\(song.fileExtension)"
                 let target = Self.musicFolder.appendingPathComponent(name)
                 try? FileManager.default.removeItem(at: target)
                 try FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: target)
                 db.run("UPDATE songs SET local_file = ? WHERE id = ?", [name, id])
                 mutate(id) { $0.localFile = name }
+                // The song now lives in Music; Telegram's copy would only take the space twice.
+                // Not while it's playing from that copy: the cache limit removes it later.
+                if PlayerController.shared.current?.id != id {
+                    await TGApi.deleteLocalFile(fileId: fileId)
+                }
             } catch {
                 downloadError = "Couldn't download \(song.title): \(TelegramService.friendly(error))"
             }
@@ -383,9 +389,16 @@ final class LibraryStore: ObservableObject {
         guard let current = song(id) else { return nil }
         if let url = current.artworkURL { return url }
         if current.artworkChecked { return nil }
-        let match = await ArtworkService.find(title: current.title, artist: current.artist)
-        apply(match, to: id)
-        return match?.artwork
+        switch await ArtworkService.find(title: current.title, artist: current.artist) {
+        case .found(let match):
+            apply(match, to: id)
+            return match.artwork
+        case .notFound:
+            apply(nil, to: id)
+            return nil
+        case .failed:
+            return nil
+        }
     }
 
     private func apply(_ match: ArtworkService.Match?, to id: String) {
@@ -410,11 +423,26 @@ final class LibraryStore: ObservableObject {
         guard !pending.isEmpty else { return }
         enriching = true
         Task {
+            var failures = 0
             for id in pending {
                 guard let current = song(id), current.artworkURL == nil, !current.artworkChecked else { continue }
-                let match = await ArtworkService.find(title: current.title, artist: current.artist)
-                apply(match, to: id)
-                try? await Task.sleep(nanoseconds: 250_000_000)
+                switch await ArtworkService.find(title: current.title, artist: current.artist) {
+                case .found(let match):
+                    apply(match, to: id)
+                    failures = 0
+                case .notFound:
+                    apply(nil, to: id)
+                    failures = 0
+                case .failed:
+                    // Several failures in a row means no connection: stop, and try again next time.
+                    failures += 1
+                    if failures >= 5 {
+                        enriching = false
+                        return
+                    }
+                    try? await Task.sleep(nanoseconds: 3_000_000_000)
+                }
+                try? await Task.sleep(nanoseconds: 500_000_000)
             }
             enriching = false
         }

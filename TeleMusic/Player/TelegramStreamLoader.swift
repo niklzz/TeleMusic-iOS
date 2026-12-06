@@ -72,12 +72,13 @@ final class TelegramStreamLoader: NSObject, AVAssetResourceLoaderDelegate {
     }
 }
 
-/// Byte-range reads for one file. Only the newest request may move where TDLib downloads from,
-/// so two requests can't keep pulling the download back and forth.
+/// Byte-range reads for one file. Only the newest request still waiting may move where TDLib
+/// downloads from, so two requests can't keep pulling the download back and forth. When it ends,
+/// the next newest one takes over.
 actor StreamSession {
     private let fileId: Int
     private let size: Int64
-    private var newest = 0
+    private var waiting = Set<Int>()
     private var counter = 0
     private static let chunk: Int64 = 256 * 1024
 
@@ -89,7 +90,8 @@ actor StreamSession {
     func serve(_ request: AVAssetResourceLoadingRequest, _ dataRequest: AVAssetResourceLoadingDataRequest) async {
         counter += 1
         let me = counter
-        newest = me
+        waiting.insert(me)
+        defer { waiting.remove(me) }
 
         var position = dataRequest.currentOffset
         let end: Int64 = dataRequest.requestsAllDataToEndOfResource
@@ -109,7 +111,7 @@ actor StreamSession {
                     continue
                 }
             }
-            if newest == me {
+            if waiting.max() == me {
                 let covered = await downloadCovers(position)
                 if !covered { await TGApi.startDownload(fileId: fileId, offset: position) }
             }
