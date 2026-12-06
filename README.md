@@ -1,9 +1,12 @@
-# TeleMusic for iOS
+# TeleMusic for iOS (alpha)
+
+> **Alpha build.** This is an early version: expect bugs and missing features. YouTube,
+> Spotify, widgets and backup from the Android app aren't here yet.
 
 Music player that uses your Telegram chats and channels as the library.
 Swift + SwiftUI, iOS 16 or newer.
 
-## What's in this first version
+## What's in the alpha
 
 - Telegram sign-in with your own API ID and hash (from my.telegram.org), then phone number, code and 2FA password
 - Pick the chats and channels to sync; their audio (and audio files sent as documents) goes into the library
@@ -19,9 +22,9 @@ Swift + SwiftUI, iOS 16 or newer.
 The Xcode project is generated from `project.yml` with XcodeGen, and GitHub Actions builds it on a Mac runner.
 
 1. Push this repo to GitHub (a private repo is fine).
-2. On GitHub open **Actions → Build unsigned IPA → Run workflow**.
-   (Pushing a tag like `v0.1.0` also starts it.)
-3. Wait for it to finish (the first run takes longer: TDLib is a ~300 MB download), open the run, and download **TeleMusic-ipa** from Artifacts. Unzip it to get `TeleMusic.ipa`.
+2. On GitHub open **Actions → Build unsigned IPA (alpha) → Run workflow**.
+   (Pushing a tag like `v0.1.0-alpha` also starts it.)
+3. Wait for it to finish (the first run takes longer: TDLib is a ~300 MB download), open the run, and download **TeleMusic-alpha-ipa** from Artifacts. Unzip it to get `TeleMusic-alpha.ipa`.
 
 If the build fails, the **build-log** artifact has the full Xcode log.
 
@@ -37,8 +40,8 @@ open TeleMusic.xcodeproj
 
 The IPA is unsigned, so a sideloading tool signs it with your Apple ID:
 
-- **Sideloadly** (Windows): connect the iPhone by cable, drag `TeleMusic.ipa` in, enter your Apple ID, Start.
-- **AltStore** (AltServer on Windows): open AltStore on the iPhone → My Apps → + → pick `TeleMusic.ipa`.
+- **Sideloadly** (Windows): connect the iPhone by cable, drag `TeleMusic-alpha.ipa` in, enter your Apple ID, Start.
+- **AltStore** (AltServer on Windows): open AltStore on the iPhone → My Apps → + → pick `TeleMusic-alpha.ipa`.
 
 Then on the iPhone: Settings → General → VPN & Device Management → trust your Apple ID.
 On iOS 16 and newer also turn on Settings → Privacy & Security → Developer Mode.
