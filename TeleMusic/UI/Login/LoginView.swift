@@ -139,6 +139,7 @@ struct LoginView: View {
             }
             Section {
                 submitButton("Sign In") { await telegram.submitPassword(password) }
+                Button("Use Another Number") { telegram.logOut() }
             }
         }
     }
@@ -156,6 +157,7 @@ struct LoginView: View {
             }
             Section {
                 submitButton("Next") { await telegram.submitEmail(email) }
+                Button("Use Another Number") { telegram.logOut() }
             }
         }
     }
@@ -173,6 +175,7 @@ struct LoginView: View {
             }
             Section {
                 submitButton("Sign In") { await telegram.submitEmailCode(code) }
+                Button("Use Another Number") { telegram.logOut() }
             }
         }
     }
