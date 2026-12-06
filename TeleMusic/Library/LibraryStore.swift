@@ -108,7 +108,7 @@ final class LibraryStore: ObservableObject {
 
     func songs(in collection: SongCollection) -> [Song] {
         switch collection {
-        case .all:
+        case .all, .telegram:
             return songs
         case .liked:
             return songs.filter { $0.liked }.sorted { $0.likedAt > $1.likedAt }

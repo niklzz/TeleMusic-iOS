@@ -53,6 +53,7 @@ struct SyncedChat: Identifiable, Hashable {
 
 enum SongCollection: Hashable {
     case all
+    case telegram
     case liked
     case downloaded
     case playlist(Int64)

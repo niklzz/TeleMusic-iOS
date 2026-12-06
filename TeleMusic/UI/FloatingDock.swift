@@ -16,7 +16,6 @@ struct FloatingDock: View {
             HStack(spacing: 6) {
                 tabButton(.library, "Library", "square.stack.fill")
                 tabButton(.search, "Search", "magnifyingglass")
-                tabButton(.settings, "Settings", "gearshape.fill")
             }
             .padding(5)
         }

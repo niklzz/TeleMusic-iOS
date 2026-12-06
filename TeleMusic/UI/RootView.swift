@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppTab: Hashable {
-    case library, search, settings
+    case library, search
 }
 
 struct RootView: View {
@@ -36,9 +36,8 @@ struct MainView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             ZStack {
-                page(.library) { LibraryHomeView(openSettings: { tab = .settings }) }
+                page(.library) { LibraryHomeView(openSearch: { tab = .search }) }
                 page(.search) { SearchView() }
-                page(.settings) { SettingsView() }
             }
             FloatingDock(tab: $tab, showPlayer: $showPlayer)
         }

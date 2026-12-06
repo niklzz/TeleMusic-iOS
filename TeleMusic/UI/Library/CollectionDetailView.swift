@@ -20,8 +20,9 @@ struct CollectionDetailView: View {
     private var title: String {
         switch collection {
         case .all: return "Songs"
+        case .telegram: return "Telegram"
         case .liked: return "Liked Songs"
-        case .downloaded: return "Downloaded"
+        case .downloaded: return "Downloads"
         case .playlist: return playlist?.name ?? "Playlist"
         }
     }
@@ -104,6 +105,7 @@ struct CollectionDetailView: View {
         case .downloaded: return "Downloaded songs play without a connection.\nHold a song and choose Download."
         case .playlist: return "This playlist is empty.\nHold a song and choose Add to Playlist."
         case .all: return "No songs yet."
+        case .telegram: return "Songs from the chats you sync show up here."
         }
     }
 
