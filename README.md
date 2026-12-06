@@ -8,20 +8,59 @@ Swift + SwiftUI, iOS 16 or newer.
 
 ## What's in the alpha
 
-- Telegram sign-in with your own API ID and hash (from my.telegram.org), then phone number, code and 2FA password
-- Pick the chats and channels to sync; their audio (and audio files sent as documents) goes into the library
-- Songs list with search and sorting, Search tab, Recently Added
-- Playlists on the phone, Liked Songs, Downloaded
-- Plays while it downloads from Telegram (FLAC downloads first), or plays downloaded songs offline
-- Mini player in the floating dock, full player, lock screen and Control Center controls, background audio
-- Synced lyrics from LRCLIB, artwork from iTunes and Deezer
-- Library, playlist and player pages take their colour from the artwork
+**Telegram**
+- Sign in with your own API ID and hash (free at my.telegram.org), then phone number, code, 2FA password and login email
+- Pick the chats, channels and Saved Messages to sync; audio messages and audio files sent as documents go into the library
+- Sync runs at launch and from Settings; later syncs only read what's new
+- Unticking a chat removes its songs from the library and playlists
+
+**Library**
+- One list like the Android app: Songs, Liked Songs, Telegram, Downloads and your playlists
+- Filters along the top, sort by Default, Recently added, Alphabetical or Creator, list or 3-column grid
+- Hold an item to Play, Shuffle, Add to Queue, Pin to Top, Rename or Delete; pinned items come first
+- Songs page with search, sorting and swipe actions; a Search tab for songs and playlists
+- Playlists on the phone: create, rename, delete, add songs, remove songs
+- Library and playlist pages take their colour from the artwork
+
+**Playing**
+- Plays while it downloads from Telegram; FLAC and unusual formats download fully first
+- Download songs to play offline; remove one or all downloads from Settings
+- Telegram's cache of played songs is kept under 1 GB
+- Mini player in the floating dock, full player with scrubber, volume, AirPlay, shuffle, repeat and the queue
+- Lock screen and Control Center controls, background audio, resumes after calls
+- Songs deleted from their chat are skipped
+
+**Lyrics and artwork**
+- Synced lyrics from LRCLIB, tap a line to jump to it; plain lyrics when there are no timings
+- Artwork and album names from iTunes, then Deezer; failed lookups are retried later
+
+## Not in the alpha yet
+
+From the Android app:
+- YouTube Music: Home, Discover, sign-in, playlists, likes and sync
+- Artists and Albums in the Library (they come with YouTube)
+- Spotify import
+- Backup and restore to Telegram
+- Edit Info (song names and artwork)
+- Animated covers
+- Lyrics word-by-word motion, lyrics translation and sharing
+- Sleep timer, song info sheet
+- FLAC quality upgrade, DAC and audio output settings
+- Importing music files from the phone
+- Telegram proxy and DNS settings
+- Widgets, CarPlay, app icons, light theme and font choice
+
+Known limits:
+- Not built or tested on an iPhone yet; the first builds may need fixes
+- OGG, Opus and WMA files are skipped (iOS can't play them)
+- The 1 GB cache limit is fixed for now
+- With a free Apple ID the app must be re-signed every 7 days
 
 ## Build the IPA (no Mac needed)
 
 The Xcode project is generated from `project.yml` with XcodeGen, and GitHub Actions builds it on a Mac runner.
 
-1. Push this repo to GitHub (a private repo is fine).
+1. Push this repo to GitHub.
 2. On GitHub open **Actions → Build unsigned IPA (alpha) → Run workflow**.
    (Pushing a tag like `v0.1.0-alpha` also starts it.)
 3. Wait for it to finish (the first run takes longer: TDLib is a ~300 MB download), open the run, and download **TeleMusic-alpha-ipa** from Artifacts. Unzip it to get `TeleMusic-alpha.ipa`.
